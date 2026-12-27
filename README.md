@@ -69,7 +69,7 @@ The dataset contains review-related information such as:
 
 The raw file also contains 8,000 synthetic rows, marked `is_synthetic = True`, that repeat only 13 different texts. They are removed before any analysis, because identical reviews in both the training and test sets would inflate the scores.
 
-> **Note:** `Case_Study_Report.pdf` was written before the synthetic rows were removed. Its figures, including the 97% accuracy, are superseded by the results below.
+> **Note:** Earlier versions of this project and `Case_Study_Report.pdf` included the synthetic rows and reported 97% accuracy. Both now use only the real reviews.
 
 ### Satisfaction Classification
 
