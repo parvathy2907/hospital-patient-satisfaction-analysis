@@ -57,6 +57,8 @@ The dataset contains review-related information such as:
 - Likes
 - Other scraper-provided metadata
 
+To protect reviewers' privacy, their names, IDs, profile and review links, photos, and the hospitals' replies (which often name the reviewer) have been removed from the dataset.
+
 ### Dataset Preparation
 
 | Stage | Records |
