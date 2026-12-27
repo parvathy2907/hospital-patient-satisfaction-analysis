@@ -44,7 +44,7 @@ The analysis focuses on service-related themes such as:
 
 ## 4. Dataset
 
-The dataset contains **10,896 publicly available hospital review records** collected from Google Maps for selected hospitals in Trivandrum.
+The analysis uses **2,852 real, publicly available reviews** of nine hospitals in Trivandrum, collected from Google Maps.
 
 The reviews were collected using the **Apify Google Maps Reviews Scraper**.
 
@@ -61,10 +61,15 @@ The dataset contains review-related information such as:
 
 | Stage | Records |
 |---|---:|
-| Raw collected reviews | 10,896 |
-| Reviews with usable review text | 10,852 |
-| Records removed due to unusable review text | 44 |
-| Final predictive feature matrix | 10,852 × 7 |
+| Rows in the raw file | 10,896 |
+| Synthetic rows removed | 8,000 |
+| Real reviews | 2,896 |
+| Reviews without text removed | 44 |
+| Final predictive feature matrix | 2,852 × 7 |
+
+The raw file also contains 8,000 synthetic rows, marked `is_synthetic = True`, that repeat only 13 different texts. They are removed before any analysis, because identical reviews in both the training and test sets would inflate the scores.
+
+> **Note:** `Case_Study_Report.pdf` was written before the synthetic rows were removed. Its figures, including the 97% accuracy, are superseded by the results below.
 
 ### Satisfaction Classification
 
@@ -80,10 +85,10 @@ The star ratings are grouped into three satisfaction categories:
 
 | Satisfaction | Reviews | Percentage |
 |---|---:|---:|
-| High | 6,978 | 64.3% |
-| Low | 2,400 | 22.1% |
-| Medium | 1,474 | 13.6% |
-| **Total** | **10,852** | **100%** |
+| High | 2,162 | 75.8% |
+| Low | 614 | 21.5% |
+| Medium | 76 | 2.7% |
+| **Total** | **2,852** | **100%** |
 
 ---
 
@@ -142,8 +147,8 @@ The analysis provides the following business insights:
 
 - **Staff behaviour is a major service theme**, with staff-related language appearing frequently in patient reviews.
 - **Doctor communication** is another important factor discussed by patients and can influence their overall experience.
-- **Waiting time** is a significant operational concern and is associated with a considerable proportion of low-satisfaction reviews.
-- **Billing and payment-related issues** provide additional information about the non-clinical patient experience.
+- **Waiting time is the strongest warning sign**: 63.4% of reviews that mention it are Low satisfaction, compared with 21.5% of all reviews.
+- **Billing is the second**: 54.1% of reviews that mention billing or cost are Low satisfaction.
 - **Cleanliness and hygiene** are important service-quality dimensions mentioned in patient feedback.
 - **Sentiment score is a strong predictive feature**, indicating that the emotional tone of a review is closely associated with its satisfaction category.
 - **Review length provides additional information** about the amount of detail patients include when describing their experiences.
@@ -154,21 +159,21 @@ The analysis provides the following business insights:
 
 | Service Factor | Number of Reviews |
 |---|---:|
-| Staff | 6,740 |
-| Doctor Communication | 4,699 |
-| Waiting Time | 2,881 |
-| Billing | 1,923 |
-| Cleanliness | 1,312 |
+| Staff | 1,605 |
+| Doctor Communication | 1,419 |
+| Cleanliness | 375 |
+| Waiting Time | 358 |
+| Billing | 268 |
 
 ### Satisfaction by Service Factor
 
 | Service Factor | Low | Medium | High |
 |---|---:|---:|---:|
-| Waiting Time | 38.01% | 25.93% | 36.06% |
-| Staff | 17.98% | 5.86% | 76.16% |
-| Billing | 10.76% | 19.81% | 69.42% |
-| Doctor Communication | 26.90% | 9.30% | 63.80% |
-| Cleanliness | 3.58% | 0.84% | 95%+ |
+| Waiting Time | 63.41% | 8.10% | 28.49% |
+| Staff | 19.31% | 2.55% | 78.13% |
+| Billing | 54.10% | 7.09% | 38.81% |
+| Doctor Communication | 25.51% | 3.59% | 70.89% |
+| Cleanliness | 12.53% | 2.93% | 84.53% |
 
 ### Sentiment and Satisfaction
 
@@ -176,11 +181,11 @@ The average sentiment score increases with star rating:
 
 | Star Rating | Average Sentiment |
 |---|---:|
-| 1 star | -0.354 |
-| 2 stars | -0.337 |
-| 3 stars | 0.370 |
-| 4 stars | 0.739 |
-| 5 stars | 0.791 |
+| 1 star | -0.358 |
+| 2 stars | -0.086 |
+| 3 stars | 0.265 |
+| 4 stars | 0.759 |
+| 5 stars | 0.860 |
 
 This indicates a clear relationship between the emotional tone of reviews and the satisfaction level assigned from star ratings.
 
@@ -190,25 +195,36 @@ This indicates a clear relationship between the emotional tone of reviews and th
 
 The machine-learning models were evaluated using accuracy, macro precision, macro recall, and macro F1-score.
 
+Results on a held-out test set of 571 reviews:
+
 | Model | Accuracy | Macro Precision | Macro Recall | Macro F1 |
 |---|---:|---:|---:|---:|
-| Logistic Regression | 0.970 | 0.960 | 0.958 | 0.959 |
-| Balanced Logistic Regression | 0.956 | 0.927 | 0.952 | 0.938 |
-| Decision Tree | 0.966 | 0.956 | 0.953 | 0.954 |
+| Logistic Regression | 0.928 | 0.605 | 0.608 | 0.606 |
+| Balanced Logistic Regression | 0.865 | 0.664 | 0.728 | 0.652 |
+| Decision Tree | 0.832 | 0.632 | 0.677 | 0.609 |
 
-The results show that the models achieved high predictive performance on the evaluated dataset.
+5-fold cross-validation (mean ± standard deviation), with a baseline that always predicts High:
+
+| Model | Accuracy | Macro F1 |
+|---|---:|---:|
+| Majority-class baseline | 0.758 ± 0.001 | 0.287 ± 0.000 |
+| Logistic Regression | 0.915 ± 0.007 | 0.595 ± 0.007 |
+| Balanced Logistic Regression | 0.836 ± 0.009 | 0.614 ± 0.011 |
+| Decision Tree | 0.763 ± 0.037 | 0.573 ± 0.029 |
+
+The models separate High from Low reviews well, and Logistic Regression clearly beats the baseline. They do not identify Medium reviews reliably: only 76 reviews have three stars, and Logistic Regression never predicts that class. Balanced Logistic Regression has the best Macro F1, but most of its Medium predictions are wrong.
 
 ### Decision Tree Feature Importance
 
 | Feature | Importance |
 |---|---:|
-| `sentiment_score` | 0.835712 |
-| `cleanliness_flag` | 0.088728 |
-| `word_count` | 0.071957 |
-| `wait_time_flag` | 0.002767 |
-| `doctor_communication_flag` | 0.000661 |
-| `staff_flag` | 0.000146 |
-| `billing_flag` | Very small |
+| `sentiment_score` | 0.671 |
+| `word_count` | 0.198 |
+| `wait_time_flag` | 0.092 |
+| `doctor_communication_flag` | 0.020 |
+| `billing_flag` | 0.019 |
+| `staff_flag` | 0.000 |
+| `cleanliness_flag` | 0.000 |
 
 The feature importance analysis shows that `sentiment_score` is the dominant feature in the Decision Tree model.
 
