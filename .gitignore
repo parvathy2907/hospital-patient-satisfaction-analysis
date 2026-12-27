@@ -1,0 +1,5 @@
+.ipynb_checkpoints/
+
+# Written by analysis.ipynb
+data/hospital_reviews_final.csv
+data/hospital_model_comparison.csv
